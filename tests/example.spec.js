@@ -53,7 +53,7 @@ test('first test', async ({ page }) => {
 
 });
 
-test.only('Check add to cart', async ({ page }) => {
+test('Check add to cart', async ({ page }) => {
   await page.goto("https://www.saucedemo.com/");
 
   const userName = page.locator("#user-name");
