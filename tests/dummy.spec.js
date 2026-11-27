@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { clear } = require('node:console');
 
 test('shows a success message after clicking Submit', async ({ page }) => {
   await page.setContent(`

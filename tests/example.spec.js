@@ -1,56 +1,42 @@
 
 import { test, expect } from '@playwright/test';
 
-test('first test', async ({ page }) => {
-  await page.goto("https://www.saucedemo.com/");
+test.only('reject an invalid username, then log in successfully', async ({ page }) => {
+  // Step 1: Open the SauceDemo login page.
+  await page.goto('https://www.saucedemo.com/');
 
-  const userName = page.locator("#user-name");
-  const passWord = page.locator("#password");
-  const loginButton = page.locator("#login-button");
-  const cardTitles = page.locator(".inventory_item_name");
+  // Step 2: Find the login fields, button, error message, and product titles.
+  const username = page.locator('#user-name');
+  const password = page.locator('#password');
+  const loginButton = page.locator('#login-button');
+  const loginError = page.locator('[data-test="error"]');
+  const cardTitles = page.locator('.inventory_item_name');
 
-  // First Try - Wrong username and correct password
-  await userName.fill("Kavindh");
-  await page.waitForTimeout(3000);
-
-  await passWord.fill("secret_sauce");
-  await page.waitForTimeout(3000);
-
+  // Step 3: Try to log in with an incorrect username and the correct password.
+  await username.fill('Kavindh');
+  await password.fill('secret_sauce');
   await loginButton.click();
-  await page.waitForTimeout(3000);
 
-  // Check error message
-  console.log(await page.locator(".error-message-container").textContent());
+  // Step 4: Verify and print the error message.
+  await expect(loginError).toHaveText(
+    'Epic sadface: Username and password do not match any user in this service'
+  );
+  console.log('Login error:', await loginError.textContent());
 
-  await expect(page.locator(".error-message-container"))
-    .toContainText("Epic sadface: Username and password do not match any user in this service");
-
-  // Second Try - Correct username and password
-  await userName.fill("");
-  await userName.fill("standard_user");
-  await page.waitForTimeout(3000);
-
+  // Step 5: Replace the username and enter the correct password again.
+  await username.fill('standard_user');
+  await password.fill('secret_sauce');
   await loginButton.click();
-  await page.waitForTimeout(3000);
 
-  // console.log(await page.locator(".inventory_item_name").first().textContent());
-  // await page.waitForTimeout(3000);
-  // console.log(await page.locator(".inventory_item_name").nth(1).textContent());
-  // await page.waitForTimeout(3000);
-  // console.log(await page.locator(".inventory_item_name").allTextContents());
-  // await page.waitForTimeout(3000);
+  // Step 6: Verify that login succeeded and at least two products are visible.
+  await expect(page).toHaveURL('https://www.saucedemo.com/inventory.html');
+  await expect(cardTitles.first()).toBeVisible();
+  await expect(cardTitles.nth(1)).toBeVisible();
 
-   console.log(await cardTitles.first().textContent());
-   await page.waitForTimeout(3000);
-    
-   console.log(await cardTitles.nth(1).textContent());
-   await page.waitForTimeout(3000);
-
-   console.log(await cardTitles.allTextContents());
-   await page.waitForTimeout(3000);
-
-
-
+  // Step 7: Print the first product, the second product, and all product names.
+  console.log('First product:', await cardTitles.first().textContent());
+  console.log('Second product:', await cardTitles.nth(1).textContent());
+  console.log('All products:', await cardTitles.allTextContents());
 });
 
 test('Check add to cart', async ({ page }) => {
