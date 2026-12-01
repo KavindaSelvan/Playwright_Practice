@@ -22,3 +22,19 @@ test('User can add ZARA COAT 3 to the cart', async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard\/cart(?:[/?#]|$)/);
   await expect(page.getByText(productName, { exact: true })).toBeVisible();
 });
+
+// 1. Open the checkout page
+await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+await expect(page.getByPlaceholder('Select Country')).toBeVisible();
+
+// 2. Search for India and select the exact country
+await page.getByPlaceholder('Select Country').fill('Ind');
+await page.getByRole('button', { name: 'India', exact: true }).click();
+
+// 3. Place the order using the practice store's prefilled payment details
+await page.getByText('PLACE ORDER', { exact: true }).click();
+
+// 4. Verify that the order was placed successfully
+await expect(
+  page.getByRole('heading', { name: /thankyou for the order/i })
+).toBeVisible();
