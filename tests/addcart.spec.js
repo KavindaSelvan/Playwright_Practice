@@ -38,3 +38,15 @@ await page.getByText('PLACE ORDER', { exact: true }).click();
 await expect(
   page.getByRole('heading', { name: /thankyou for the order/i })
 ).toBeVisible();
+
+// Find the order ID on the confirmation page
+const orderIdLabel = page.locator('.em-spa-8 label').filter({
+  hasText: /\|\s*[a-f0-9]{24}\s*\|/i,
+});
+
+await expect(orderIdLabel).toBeVisible();
+
+// Remove the | characters and spaces around the ID
+const orderId = (await orderIdLabel.innerText()).replace(/\|/g, '').trim();
+
+console.log('Order ID:', orderId);
