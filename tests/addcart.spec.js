@@ -50,3 +50,15 @@ await expect(orderIdLabel).toBeVisible();
 const orderId = (await orderIdLabel.innerText()).replace(/\|/g, '').trim();
 
 console.log('Order ID:', orderId);
+
+// 1. Open the order history page
+await page.getByRole('button', { name: 'ORDERS', exact: true }).click();
+
+// 2. Find the row with the exact order ID from checkout
+const orderRow = page.getByRole('row').filter({
+  has: page.getByRole('rowheader', { name: orderId, exact: true }),
+});
+
+// 3. Verify the new order appears with the correct product
+await expect(orderRow).toBeVisible();
+await expect(orderRow.getByText(productName, { exact: true })).toBeVisible();
