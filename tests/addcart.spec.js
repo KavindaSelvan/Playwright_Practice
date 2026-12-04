@@ -62,3 +62,13 @@ const orderRow = page.getByRole('row').filter({
 // 3. Verify the new order appears with the correct product
 await expect(orderRow).toBeVisible();
 await expect(orderRow.getByText(productName, { exact: true })).toBeVisible();
+
+// 1. Click View in the row for the order you just placed
+await orderRow.getByRole('button', { name: 'View', exact: true }).click();
+
+// 2. Verify that the order details page opens
+await expect(page).toHaveURL(/\/order-details(?:\/|$)/);
+
+// 3. Verify the order ID and product on the details page
+await expect(page.getByText(orderId, { exact: true })).toBeVisible();
+await expect(page.getByText(productName, { exact: true })).toBeVisible();
